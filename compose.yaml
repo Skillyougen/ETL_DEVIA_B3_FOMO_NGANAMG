@@ -21,8 +21,10 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
     volumes:
       - ./dagetl.py:/opt/airflow/dags/dagetl.py
+      - ./connections.json:/opt/airflow/connections.json
     command: >
       bash -c "airflow db migrate &&
+      airflow connections import --overwrite /opt/airflow/connections.json &&
       airflow users create -u admin -p admin -f admin -l admin -r Admin -e admin@example.com &&
       airflow standalone"
 

@@ -1,0 +1,42 @@
+services:
+  web:
+    image: nginx:alpine
+    configs:
+      - source: data_csv
+        target: /usr/share/nginx/html/data.csv
+
+  dw:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: etl
+      POSTGRES_PASSWORD: etl
+      POSTGRES_DB: dw
+
+  airflow:
+    image: apache/airflow:2.10.4
+    depends_on: [web, dw]
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    volumes:
+      - ./dagetl.py:/opt/airflow/dags/dagetl.py
+    command: >
+      bash -c "airflow db migrate &&
+      airflow users create -u admin -p admin -f admin -l admin -r Admin -e admin@example.com &&
+      airflow standalone"
+
+configs:
+  data_csv:
+    content: |
+      id,country,request,packet_size
+      1,FR,http://duckduck.fr/1,13
+      2,ES,http://duckduck.es/2,4878
+      3,FR,http://duckduck.fr/3,23
+      4,DE,http://duckduck.de/4,457
+      5,FR,http://duckduck.fr/5,43
+      6,DE,http://duckduck.de/6,857
+      7,FR,http://duckduck.fr/7,13
+      8,GB,http://duckduck.gb/8,457
+      9,GB,http://duckduck.go/9,5157
+      10,US,http://duckduck.us/10,87

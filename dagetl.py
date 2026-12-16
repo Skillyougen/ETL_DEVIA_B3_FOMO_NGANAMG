@@ -6,14 +6,14 @@ from airflow.decorators import dag, task
 from airflow.providers.http.hooks.http import HttpHook
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 
-PAYS = ["FR", "DE", "GB", "ES", "IT", "BE"]
+PAYS = ["FR", "DE", "GB", "ES", "IT"]
 
 Requete = """
 CREATE TABLE IF NOT EXISTS dim_mesure (id_mesure INT PRIMARY KEY, nom TEXT NOT NULL);
 INSERT INTO dim_mesure VALUES (1, 'packet_size') ON CONFLICT DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS dim_pays (code_pays CHAR(2) PRIMARY KEY);
-INSERT INTO dim_pays VALUES ('FR'), ('DE'), ('GB'), ('ES'), ('IT'), ('BE') ON CONFLICT DO NOTHING;
+INSERT INTO dim_pays VALUES ('FR'), ('DE'), ('GB'), ('ES'), ('IT') ON CONFLICT DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS fait_packet (
     id SERIAL PRIMARY KEY,
